@@ -72,18 +72,17 @@ OWL-RL closure runs first, then forward-chaining rules:
 
 The graph is rebuilt on every alert injection, so no stale inferences remain.
 
+
 ## Setup and run
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest
+pytest -v
 python -m src.cli_demo
-uvicorn app.api:app --reload
-```
+uvicorn app.api:app --host 0.0.0.0 --port 8000
 
-Open http://127.0.0.1:8000. The dashboard loads Tailwind and its font from a CDN. It has no authentication, so run it locally only.
 
 ## Limitations
 
