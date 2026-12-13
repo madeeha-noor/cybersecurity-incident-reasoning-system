@@ -1,0 +1,50 @@
+@prefix : <http://example.org/cyber#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/cyber> a owl:Ontology .
+
+:ThreatActor a owl:Class . :Campaign a owl:Class . :AttackTechnique a owl:Class .
+:Tactic a owl:Class . :Vulnerability a owl:Class . :Asset a owl:Class .
+:CriticalAsset a owl:Class ; rdfs:subClassOf :Asset .
+:SecurityAlert a owl:Class . :InferredIncident a owl:Class . :ContainmentAction a owl:Class .
+
+[] a owl:AllDisjointClasses ; owl:members ( :ThreatActor :Campaign :AttackTechnique :Tactic
+   :Vulnerability :Asset :SecurityAlert :InferredIncident :ContainmentAction ) .
+
+:attributedTo a owl:ObjectProperty ; rdfs:domain :Campaign ; rdfs:range :ThreatActor .
+:usesTechnique a owl:ObjectProperty ; rdfs:domain :Campaign ; rdfs:range :AttackTechnique .
+:targetsAsset a owl:ObjectProperty ; rdfs:domain :Campaign ; rdfs:range :Asset .
+:belongsToTactic a owl:ObjectProperty ; rdfs:domain :AttackTechnique ; rdfs:range :Tactic .
+:exploits a owl:ObjectProperty ; rdfs:domain :AttackTechnique ; rdfs:range :Vulnerability .
+:hasVulnerability a owl:ObjectProperty ; rdfs:domain :Asset ; rdfs:range :Vulnerability .
+:connectsTo a owl:ObjectProperty ; rdfs:domain :Asset ; rdfs:range :Asset .
+:triggersAlert a owl:ObjectProperty ; rdfs:domain :AttackTechnique ; rdfs:range :SecurityAlert .
+:onAsset a owl:ObjectProperty ; rdfs:domain :SecurityAlert ; rdfs:range :Asset .
+:mitigatedBy a owl:ObjectProperty ; rdfs:domain [ a owl:Class ; owl:unionOf ( :AttackTechnique :Vulnerability ) ] ; rdfs:range :ContainmentAction .
+:attributedCampaign a owl:ObjectProperty ; rdfs:domain :InferredIncident ; rdfs:range :Campaign .
+:hasEvidence a owl:ObjectProperty ; rdfs:domain :InferredIncident ; rdfs:range :SecurityAlert .
+:compromisesAsset a owl:ObjectProperty ; rdfs:domain :InferredIncident ; rdfs:range :Asset .
+:atRiskAsset a owl:ObjectProperty ; rdfs:domain :InferredIncident ; rdfs:range :Asset .
+:recommendsAction a owl:ObjectProperty ; rdfs:domain :InferredIncident ; rdfs:range :ContainmentAction .
+
+:hasSeverity a owl:DatatypeProperty ; rdfs:domain :InferredIncident ; rdfs:range xsd:string .
+:cvssScore a owl:DatatypeProperty ; rdfs:domain :Vulnerability ; rdfs:range xsd:decimal .
+
+:stixType a owl:AnnotationProperty .
+:mitreId a owl:DatatypeProperty ; rdfs:range xsd:string .
+:ThreatActor :stixType "threat-actor" .
+:Campaign :stixType "campaign" .
+:AttackTechnique :stixType "attack-pattern" .
+:Tactic :stixType "x-mitre-tactic" .
+:Vulnerability :stixType "vulnerability" .
+:Asset :stixType "infrastructure" .
+:SecurityAlert :stixType "sighting" .
+:InferredIncident :stixType "incident" .
+:ContainmentAction :stixType "course-of-action" .
+:usesTechnique :stixType "uses" .
+:targetsAsset :stixType "targets" .
+:attributedTo :stixType "attributed-to" .
+:exploits :stixType "targets" .
+:mitigatedBy :stixType "mitigates (inverse)" .
