@@ -88,3 +88,12 @@ uvicorn app.api:app --host 0.0.0.0 --port 8000
 ## Limitations
 
 Correlation ignores alert timing and order. Blast radius is plain network reachability.
+
+## Course submission
+
+The project report draft, including the rubric mapping, rule explanations,
+reproducible test cases, limitations, references, and a submission checklist, is
+in [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md). Complete its title-page
+placeholders, confirm citations and test evidence, export it to PDF, and prepare
+presentation slides before submitting. All included incident and alert data
+are synthetic.
