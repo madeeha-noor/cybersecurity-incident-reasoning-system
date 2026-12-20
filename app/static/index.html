@@ -3,34 +3,67 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incident Reasoning Console</title>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
-<style>body{font-family:'IBM Plex Sans',sans-serif}select,textarea,button{border:1px solid #9aabb8;border-radius:4px;padding:.45rem .7rem;background:#fff}button:hover{background:#d9e6ee}:focus-visible{outline:3px solid #0b6e8a}</style>
+<link rel="icon" href="data:,">
+<style>
+:root{font-family:Arial,sans-serif;color:#132a3a;background:#eef3f6}
+*{box-sizing:border-box}
+body{margin:0;padding:2rem}
+h1{font-size:1.9rem;margin:0 0 1.5rem}
+h2{font-size:1.25rem;margin:0 0 .75rem}
+.dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;max-width:1440px;margin:auto}
+.panel,.ontology{min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem}
+select,textarea,button{border:1px solid #9aabb8;border-radius:4px;padding:.55rem .7rem;background:#fff;color:inherit;font:inherit}
+button{cursor:pointer}
+button:hover{background:#d9e6ee}
+:focus-visible{outline:3px solid #0b6e8a;outline-offset:2px}
+.alert-summary{font-size:.875rem;line-height:1.5;margin:0 0 1.5rem;overflow-wrap:anywhere}
+.incident-card{background:#fff;border:1px solid #c5d0d8;border-left:4px solid #b7791f;border-radius:5px;padding:1rem;margin-bottom:.75rem}
+.incident-card.critical{border-left-color:#b42318}
+.incident-summary{font-weight:600;cursor:pointer}
+.incident-detail{font-size:.875rem;margin:.5rem 0 0;overflow-wrap:anywhere}
+.proof-trace{font-size:.875rem;line-height:1.5;margin:.75rem 0 0;padding-left:1.5rem}
+.proof-trace li{margin-bottom:.5rem;overflow-wrap:anywhere}
+.query-editor{display:block;width:100%;margin:.5rem 0;font-family:monospace;font-size:.875rem;resize:vertical}
+.results{overflow-x:auto;margin-top:.75rem}
+.results-table{width:100%;border-collapse:collapse;background:#fff;font-size:.875rem}
+.results-table tr{border-bottom:1px solid #d5dde3}
+.results-table th,.results-table td{padding:.55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.results-table th{background:#dce7ed}
+.empty-state{color:#42596a}
+.error-message{color:#9b1c1c;background:#fff1f0;border:1px solid #e2a5a1;border-radius:4px;padding:.6rem;margin:.75rem 0}
+.ontology{margin:2rem auto 0;max-width:1440px}
+.ontology summary{font-size:1.25rem;font-weight:600;cursor:pointer}
+.metrics{font-size:.875rem;line-height:1.5}
+.turtle{background:#fff;border-radius:4px;padding:1rem;font-size:.75rem;overflow:auto;max-height:24rem}
+@media(max-width:800px){body{padding:1rem}.dashboard{grid-template-columns:1fr;gap:1.5rem}h1{font-size:1.6rem}}
+</style>
 </head>
-<body class="bg-[#eef3f6] text-[#132a3a] p-4 md:p-8">
-<h1 class="text-3xl font-semibold mb-6">Incident reasoning console</h1>
-<div class="grid lg:grid-cols-2 gap-8">
-  <section>
-    <h2 class="text-xl font-semibold mb-2">Inject an alert</h2>
-    <div class="flex flex-wrap gap-2 mb-2">
+<body>
+<h1>Incident reasoning console</h1>
+<main class="dashboard">
+  <section class="panel">
+    <h2>Inject an alert</h2>
+    <div class="controls">
       <select id="tech" aria-label="Technique"></select><select id="asset" aria-label="Asset"></select>
       <button id="inject">Inject alert</button><button id="reset">Reset alerts</button>
     </div>
-    <p id="alerts" class="text-sm mb-6"></p>
-    <h2 class="text-xl font-semibold mb-2">Inferred incidents and proof traces</h2>
+    <p id="alerts" class="alert-summary"></p>
+    <p id="error" class="error-message" role="alert" hidden></p>
+    <h2>Inferred incidents and proof traces</h2>
     <div id="incidents"></div>
   </section>
-  <section class="min-w-0">
-    <h2 class="text-xl font-semibold mb-2">SPARQL</h2>
-    <select id="preset" aria-label="Saved query" class="mb-2"></select>
-    <textarea id="query" aria-label="SPARQL query" rows="9" class="w-full font-mono text-sm"></textarea>
+  <section class="panel">
+    <h2>SPARQL</h2>
+    <select id="preset" aria-label="Saved query"></select>
+    <textarea id="query" aria-label="SPARQL query" rows="9" class="query-editor"></textarea>
     <button id="run">Run query</button>
-    <div id="result" class="overflow-x-auto mt-3"></div>
+    <div id="result" class="results"></div>
   </section>
-</div>
-<details class="mt-8"><summary class="text-xl font-semibold cursor-pointer">Ontology</summary>
-  <p id="metrics" class="my-2 text-sm"></p>
-  <pre id="turtle" class="bg-white rounded p-4 text-xs overflow-auto max-h-96"></pre>
+ </main>
+<details class="ontology"><summary>Ontology</summary>
+  <p id="metrics" class="metrics"></p>
+  <pre id="turtle" class="turtle"></pre>
 </details>
 <script>
 const $ = id => document.getElementById(id);
@@ -38,21 +71,21 @@ const el = (tag, text = "", cls = "") => Object.assign(document.createElement(ta
 let data;
 async function call(url, body, method = body ? "POST" : "GET") {
   const res = await fetch(url, {method, headers: {"Content-Type": "application/json"}, body: body && JSON.stringify(body)});
-  const json = await res.json();
-  if (!res.ok) throw new Error(json.detail);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.detail || `Request failed (${res.status})`);
   return json;
 }
 function render(state) {
   data = state;
   $("alerts").textContent = "Active alerts: " + state.alerts.map(a => a.join(" ")).join(", ");
   $("incidents").replaceChildren(...state.incidents.map(i => {
-    const box = el("details", "", "bg-white rounded p-4 mb-3 border-l-4 " + (i.severity === "Critical" ? "border-red-700" : "border-amber-600"));
-    box.append(el("summary", `${i.campaign} (${i.actors.join()}), ${i.severity}`, "font-semibold cursor-pointer"));
+    const box = el("details", "", "incident-card " + (i.severity === "Critical" ? "critical" : ""));
+    box.append(el("summary", `${i.campaign} (${i.actors.join()}), ${i.severity}`, "incident-summary"));
     for (const [label, list] of [["Compromised", i.compromised], ["Blast radius", i.blast_radius], ["Actions", i.actions]])
-      box.append(el("p", `${label}: ${list.join(", ") || "none"}`, "text-sm mt-1"));
-    const ol = el("ol", "", "list-decimal ml-5 mt-3 text-sm");
+      box.append(el("p", `${label}: ${list.join(", ") || "none"}`, "incident-detail"));
+    const ol = el("ol", "", "proof-trace");
     for (const s of i.proof_trace) {
-      const li = el("li", "", "mb-2");
+      const li = el("li");
       li.append(el("b", s.rule), el("div", "Given: " + s.premises.join("; ")), el("div", "Therefore: " + s.conclusion));
       ol.append(li);
     }
@@ -61,19 +94,25 @@ function render(state) {
   }));
 }
 function table(rows) {
-  if (!rows.length) return el("p", "No results. Change the query or inject more alerts.");
-  const t = el("table", "", "w-full bg-white text-sm"), cols = Object.keys(rows[0]);
+  if (!rows.length) return el("p", "No results. Change the query or inject more alerts.", "empty-state");
+  const t = el("table", "", "results-table"), cols = Object.keys(rows[0]);
   for (const [i, r] of [cols, ...rows.map(r => cols.map(c => r[c]))].entries()) {
-    const tr = el("tr", "", "border-b");
-    tr.append(...r.map(v => el(i ? "td" : "th", v, "p-2 text-left")));
+    const tr = el("tr");
+    tr.append(...r.map(v => el(i ? "td" : "th", v)));
     t.append(tr);
   }
   return t;
 }
-const guard = fn => () => fn().catch(e => $("result").replaceChildren(el("p", e.message, "text-red-700")));
+const guard = fn => () => fn().catch(e => {
+  $("error").textContent = e.message;
+  $("error").hidden = false;
+});
 $("inject").onclick = guard(async () => render(await call("/api/alerts", {technique: $("tech").value, asset: $("asset").value})));
 $("reset").onclick = guard(async () => render(await call("/api/reset", null, "POST")));
-$("run").onclick = guard(async () => $("result").replaceChildren(table((await call("/api/sparql", {query: $("query").value})).rows)));
+$("run").onclick = guard(async () => {
+  $("result").replaceChildren(table((await call("/api/sparql", {query: $("query").value})).rows));
+  $("error").hidden = true;
+});
 $("preset").onchange = () => $("query").value = data.queries[$("preset").value];
 guard(async () => {
   render(await call("/api/state"));
@@ -83,7 +122,10 @@ guard(async () => {
   const onto = await call("/api/ontology");
   $("metrics").textContent = Object.entries(onto.metrics).map(([k, v]) => `${k.replaceAll("_", " ")}: ${v}`).join(", ");
   $("turtle").textContent = onto.turtle;
-})();
+})().catch(e => {
+  $("error").textContent = e.message;
+  $("error").hidden = false;
+});
 </script>
 </body>
 </html>
