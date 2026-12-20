@@ -6,6 +6,7 @@ from app import api
 from src.build_kg import EX, add_alert, build_graph
 from src.reasoner import apply_closure, consistency_errors, reason
 from src.sparql_queries import QUERIES, run
+from src.evaluation import evaluate
 
 
 @pytest.fixture(scope="module")
@@ -132,3 +133,9 @@ def test_blast_radius_query_matches_rules(result):
 
 def test_ontology_endpoint():
     assert api.ontology()["metrics"]["disjoint_classes"] == 9
+
+
+def test_evaluation_report_has_only_passing_cases():
+    results = evaluate()
+    assert results
+    assert all(result["passed"] for result in results)
