@@ -14,6 +14,12 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+light_mode = st.sidebar.toggle(
+    "LIGHT MODE",
+    value=False,
+    help="Switch between the NIGHTWATCH dark and light color palettes.",
+)
+
 st.markdown(
     """
     <style>
@@ -87,12 +93,18 @@ st.markdown(
       color:#d9f6ff;text-transform:uppercase;margin:.2rem 0 .65rem}
     .panel-subtitle {font-size:.72rem;color:var(--muted);margin:0 0 .8rem}
     .panel {
+      transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
       background:linear-gradient(145deg,rgba(7,24,39,.94),rgba(4,15,26,.96));
       border:1px solid var(--line);border-radius:10px;padding:1rem 1.05rem;
       box-shadow:inset 0 1px rgba(118,232,255,.025)
     }
+    .panel:hover {transform:translateY(-2px);border-color:rgba(67,205,232,.4);
+      box-shadow:0 10px 32px rgba(0,0,0,.14),inset 0 1px rgba(118,232,255,.06)}
     .radar-wrap {background:radial-gradient(ellipse at center,rgba(0,116,157,.12),transparent 65%);
-      border:1px solid rgba(67,205,232,.16);border-radius:9px;overflow:hidden}
+      position:relative;border:1px solid rgba(67,205,232,.16);border-radius:9px;overflow:hidden}
+    .radar-wrap:after {content:"";position:absolute;inset:0 auto 0 -42%;width:32%;
+      pointer-events:none;background:linear-gradient(90deg,transparent,rgba(70,225,255,.045),transparent);
+      transform:skewX(-18deg);animation:radar-glint 11s ease-in-out infinite}
     .radar-svg {display:block;width:100%;height:auto}
     .radar-ring {fill:none;stroke:rgba(70,220,255,.2);stroke-width:1}
     .radar-spoke {stroke:rgba(70,220,255,.13);stroke-width:1}
@@ -118,7 +130,9 @@ st.markdown(
     .incident-row {display:flex;justify-content:space-between;align-items:center;
       gap:.4rem;padding:.58rem .65rem;margin:.38rem 0;
       background:rgba(10,31,47,.7);border:1px solid rgba(67,205,232,.15);
-      border-radius:7px}
+      border-radius:7px;transition:transform .22s ease,border-color .22s ease,background .22s ease}
+    .incident-row:hover {transform:translateX(3px);border-color:rgba(67,205,232,.42);
+      background:rgba(12,40,58,.82)}
     .incident-name {color:#e6f7ff;font-size:.78rem;font-weight:700}
     .incident-meta {color:#849eb1;font-size:.67rem}
     .badge-critical {color:#ff8797;border:1px solid rgba(255,97,123,.35);
@@ -143,7 +157,12 @@ st.markdown(
       border-radius:8px;background:rgba(6,22,36,.72)}
     div[data-testid="stButton"] > button,
     div[data-testid="stFormSubmitButton"] > button {border-radius:7px;
-      font-weight:700;letter-spacing:.025em;min-height:2.55rem}
+      font-weight:700;letter-spacing:.025em;min-height:2.55rem;
+      transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+    div[data-testid="stButton"] > button:hover,
+    div[data-testid="stFormSubmitButton"] > button:hover {
+      transform:translateY(-2px);filter:brightness(1.08);
+      box-shadow:0 7px 22px rgba(20,190,210,.16)}
     div[data-testid="stButton"] > button[kind="primary"],
     div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
       background:linear-gradient(100deg,#087e9d,#0caeaa);border:1px solid #45dced;
@@ -155,6 +174,7 @@ st.markdown(
       50% {background-position:75% 65%,15% 30%,0 0}
       100% {background-position:30% 95%,85% 5%,0 0}
     }
+    @keyframes radar-glint {0%,15%{left:-42%;opacity:0}35%{opacity:1}65%,100%{left:112%;opacity:0}}
     @keyframes hero-scan {0%,15%{background-position:150% 0}75%,100%{background-position:-50% 0}}
     @keyframes mark-breathe {0%,100%{box-shadow:0 0 18px rgba(58,220,255,.12),inset 0 0 16px rgba(58,220,255,.08)}
       50%{box-shadow:0 0 32px rgba(58,220,255,.28),inset 0 0 22px rgba(58,220,255,.16)}}
@@ -167,6 +187,8 @@ st.markdown(
     .live-dot {color:#46efc2;animation:pulse 1.7s infinite}
     @media(prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important}
+      .panel,.incident-row,div[data-testid="stButton"] > button,
+      div[data-testid="stFormSubmitButton"] > button {transition:none!important}
     }
     @media(max-width:850px) {
       .block-container {padding:1rem .85rem 2rem}
@@ -177,6 +199,110 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+if light_mode:
+    st.markdown(
+        """
+        <style>
+        :root {
+          --ink:#10263b;--muted:#506a80;--cyan:#087b9e;--aqua:#087f69;
+          --line:rgba(18,103,133,.25);--panel:rgba(255,255,255,.92);
+          --text-color:#10263b;--background-color:#edf4f8;
+          --secondary-background-color:#fff;--primary-color:#087f91
+        }
+        .stApp {
+          color:#10263b;
+          background:
+            radial-gradient(ellipse at 16% 12%,rgba(0,177,205,.12),transparent 34%),
+            radial-gradient(ellipse at 88% 62%,rgba(24,181,144,.08),transparent 36%),
+            linear-gradient(145deg,#f3f8fb 0%,#e8f1f6 54%,#f6fafc 100%);
+          background-size:170% 170%,160% 160%,100% 100%
+        }
+        [data-testid="stSidebar"] {
+          color:#10263b;background:linear-gradient(180deg,#e5eff5,#f4f8fb);
+          border-right-color:rgba(18,103,133,.2)
+        }
+        [data-testid="stHeader"] {background:rgba(243,248,251,.94)!important}
+        [data-testid="stHeader"] button {color:#17364b!important}
+        .stApp p,.stApp label,.stApp h1,.stApp h2,.stApp h3,
+        [data-testid="stSidebar"] p,[data-testid="stSidebar"] label {color:#18364d}
+        [data-testid="stMetric"] {
+          background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(239,247,251,.98));
+          border-color:rgba(18,103,133,.24);
+          box-shadow:0 5px 18px rgba(23,66,88,.045),inset 0 1px #fff
+        }
+        [data-testid="stMetricLabel"] p {color:#55748a}
+        [data-testid="stMetricValue"] {color:#10263b}
+        .topbar {border-bottom-color:rgba(18,103,133,.2)}
+        .brand,.hero h1,.panel-title {color:#12334a}
+        .brand small,.hero-kicker {color:#087f69}
+        .sys-state {color:#087b64;border-color:rgba(8,127,105,.3);background:rgba(8,127,105,.045)}
+        .hero {
+          background:
+            radial-gradient(ellipse at 78% 45%,rgba(0,177,205,.12),transparent 34%),
+            linear-gradient(110deg,rgba(255,255,255,.98),rgba(231,243,248,.97));
+          border-color:rgba(8,123,158,.28);
+          box-shadow:0 8px 28px rgba(18,91,117,.07),inset 0 0 24px rgba(30,145,185,.035)
+        }
+        .hero:after {background-image:linear-gradient(90deg,transparent,rgba(8,123,158,.055),transparent)}
+        .hero p,.disclaimer,.panel-subtitle {color:#58748a}
+        .hero-mark {color:#087b9e;border-color:rgba(8,123,158,.34);
+          box-shadow:0 0 20px rgba(8,123,158,.1),inset 0 0 20px rgba(8,123,158,.07)}
+        .panel {background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(240,247,250,.97));
+          border-color:rgba(18,103,133,.2);box-shadow:0 4px 16px rgba(23,66,88,.04)}
+        .panel:hover {border-color:rgba(8,123,158,.42);box-shadow:0 10px 28px rgba(23,66,88,.09)}
+        .radar-wrap {background:radial-gradient(ellipse at center,rgba(0,143,173,.075),transparent 68%),#f7fbfd;
+          border-color:rgba(18,103,133,.2)}
+        .radar-ring {stroke:rgba(8,123,158,.23)}
+        .radar-spoke {stroke:rgba(8,123,158,.16)}
+        .radar-link {stroke:rgba(0,132,158,.62)}
+        .radar-core {fill:#e2f5fa;stroke:#0584a5}
+        .radar-node {fill:#e5f7fb;stroke:#087f9d}
+        .radar-node-critical {stroke:#d83c5b}
+        .radar-text {fill:#14344a}
+        .radar-small {fill:#496a80}
+        .radar-center {fill:#066f8c}
+        .radar-wrap:after {background:linear-gradient(90deg,transparent,rgba(8,123,158,.06),transparent)}
+        .incident-row {background:rgba(255,255,255,.8);border-color:rgba(18,103,133,.18)}
+        .incident-row:hover {background:#fff;border-color:rgba(8,123,158,.38)}
+        .incident-name,.feed-main,.fact-value {color:#17364b}
+        .incident-meta,.feed-sub {color:#58748a}
+        .badge-critical {color:#b72f4d;background:rgba(216,60,91,.07)}
+        .badge-high {color:#865400}
+        .feed-row {border-bottom-color:rgba(18,103,133,.13)}
+        .feed-id,.feed-tag {color:#08748e}
+        .feed-tag {border-color:rgba(8,123,158,.24)}
+        .fact-label {color:#386c82}
+        .proof-step {border-left-color:#119b88}
+        .proof-rule {color:#087f69}
+        .proof-copy {color:#3f5b70}
+        div[data-testid="stExpander"] {border-color:rgba(18,103,133,.22);background:rgba(255,255,255,.75)}
+        div[data-testid="stExpander"] summary,div[data-testid="stExpander"] summary p {color:#17364b!important}
+        div[data-testid="stTabs"] button {color:#34556a}
+        div[data-testid="stTabs"] button[aria-selected="true"] {color:#087f69}
+        [data-testid="stSelectbox"] [role="group"],
+        [data-testid="stMultiSelect"] [role="group"],
+        [data-testid="stTextInput"] [role="group"],
+        [data-testid="stNumberInput"] [role="group"] {
+          color:#17364b!important;background:#fff!important;border:1px solid rgba(18,103,133,.28)!important
+        }
+        [data-testid="stSelectbox"] input,[data-testid="stMultiSelect"] input,
+        [data-testid="stTextInput"] input,[data-testid="stNumberInput"] input {color:#17364b!important}
+        [data-baseweb="popover"],[data-baseweb="menu"] {color:#17364b!important;background:#fff!important}
+        div[data-testid="stButton"] > button,div[data-testid="stFormSubmitButton"] > button {
+          color:#17364b;background:#fff;border-color:rgba(18,103,133,.25)
+        }
+        div[data-testid="stButton"] > button[kind="primary"],
+        div[data-testid="stFormSubmitButton"] > button[kind="primary"],
+        div[data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"] {
+          color:#fff;background:linear-gradient(100deg,#087e9d,#0caeaa);border-color:#168fa0
+        }
+        .live-dot {color:#07866b}
+        @media(prefers-reduced-motion:reduce) {.stApp {animation:none!important}}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 if "injected_alerts" not in st.session_state:
     st.session_state.injected_alerts = []
