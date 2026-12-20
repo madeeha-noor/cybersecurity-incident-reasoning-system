@@ -15,7 +15,52 @@ def apply_closure(g):
 
 
 def consistency_errors(g):
-    return [str(o) for _, p, o in g if str(p).endswith("agent-ont#error")]
+    errors = []
+
+    for s, p, o in g:
+        pred = str(p)
+        local = pred.rsplit("#", 1)[-1].rsplit("/", 1)[-1].lower()
+
+        if pred.endswith("agent-ont#error"):
+            errors.append(str(o))
+        elif local in {"error", "inconsistency", "inconsistent", "contradiction"}:
+            errors.append(f"Reasoning error on {name(s)} via {name(p)}: {o}")
+
+    for inst in g.subjects(RDF.type, OWL.Nothing):
+        errors.append(f"{name(inst)} inferred as owl:Nothing")
+
+    disjoint_sets = []
+
+    for node in g.subjects(RDF.type, OWL.AllDisjointClasses):
+        members = next(g.objects(node, OWL.members), None)
+        if members is not None:
+            disjoint_sets.append(list(Collection(g, members)))
+
+    for a, b in g.subject_objects(OWL.disjointWith):
+        disjoint_sets.append([a, b])
+
+    seen_pairs = set()
+
+    for group in disjoint_sets:
+        for i, c1 in enumerate(group):
+            for c2 in group[i + 1:]:
+                pair = tuple(sorted((str(c1), str(c2))))
+                if pair in seen_pairs:
+                    continue
+                seen_pairs.add(pair)
+
+                overlap = sorted({
+                    name(s)
+                    for s in g.subjects(RDF.type, c1)
+                    if (s, RDF.type, c2) in g
+                })
+
+                if overlap:
+                    errors.append(
+                        f"Disjoint class conflict ({name(c1)} vs {name(c2)}): {', '.join(overlap)}"
+                    )
+
+    return sorted(set(errors))
 
 
 def ontology_metrics():
