@@ -6,6 +6,23 @@ An ontology-driven system that correlates security alerts into multi-stage incid
 
 Given a knowledge base K = (T, A), where T is the OWL 2 ontology and A holds assets, vulnerabilities, campaign profiles and alerts, find for each campaign c the evidence set E(c) = {alerts whose technique c uses, on an asset c targets}. Declare an incident when E(c) spans at least two ATT&CK tactics, and derive its compromised assets, blast radius, severity, containment actions and an ordered proof. Alerts outside every E(c) must create no incident.
 
+## Intended users and objectives
+
+This educational prototype is intended for KRR students and instructors who
+want to inspect how structured security knowledge, OWL entailment, explicit
+rules, and SPARQL queries work together. Its objectives are to correlate
+synthetic alerts into multi-tactic incidents, show the inferred impact and
+containment recommendations, and explain each conclusion with a proof trace.
+It is not a production security monitoring or automated response system.
+
+## Knowledge-base scope
+
+The reproducible synthetic scenario contains 3 campaign profiles, 10 ATT&CK
+techniques, 8 tactics, 11 assets, 3 vulnerabilities, and 9 baseline alerts.
+It also includes OWL class/property definitions and connected-asset facts.
+Campaign and actor names are scenario labels, not verified real-world
+attributions; no real security telemetry or personal data is included.
+
 ## STIX 2.1 and ATT&CK alignment
 
 Classes and relationships carry `:stixType` annotations, and techniques and tactics carry ATT&CK IDs in `:mitreId`. This is a vocabulary mapping; the project does not import or export STIX bundles.
@@ -81,19 +98,17 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pytest -v
 python -m src.cli_demo
-uvicorn app.api:app --host 0.0.0.0 --port 8000
-
+python -m src.evaluation
+uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
+
+The evaluation command prints each test scenario's input, expected result,
+actual result, and pass status as JSON. Open `http://127.0.0.1:8000/` to use
+the web application.
+
+The evaluation summary reports results on this small, predefined synthetic
+test suite; it is not a measured real-world detection-accuracy score.
 
 ## Limitations
 
 Correlation ignores alert timing and order. Blast radius is plain network reachability.
-
-## Course submission
-
-The project report draft, including the rubric mapping, rule explanations,
-reproducible test cases, limitations, references, and a submission checklist, is
-in [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md). Complete its title-page
-placeholders, confirm citations and test evidence, export it to PDF, and prepare
-presentation slides before submitting. All included incident and alert data
-are synthetic.
