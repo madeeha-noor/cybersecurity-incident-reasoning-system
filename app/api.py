@@ -1,3 +1,4 @@
+import logging
 import re
 from pathlib import Path
 from threading import Lock
@@ -8,10 +9,11 @@ from pydantic import BaseModel
 from rdflib.plugins.sparql import prepareQuery
 
 from src.build_kg import ALERTS, ASSETS, ONTOLOGY, TECHNIQUES
-from src.reasoner import ontology_metrics, reason
+from src.reasoner import consistency_errors, ontology_metrics, reason
 from src.sparql_queries import QUERIES, rows
 
 app = FastAPI(title="Cybersecurity Incident Reasoning System")
+logger = logging.getLogger(__name__)
 INDEX = Path(__file__).parent / "static" / "index.html"
 lock = Lock()
 injected = []
@@ -39,8 +41,16 @@ def ontology():
 
 @app.get("/api/state")
 def state():
-    return {"incidents": incidents, "alerts": [*ALERTS, *injected], "techniques": sorted(TECHNIQUES),
-            "assets": sorted(ASSETS), "queries": QUERIES}
+    errors = consistency_errors(graph)
+    return {
+        "incidents": incidents,
+        "alerts": [*ALERTS, *injected],
+        "techniques": sorted(TECHNIQUES),
+        "assets": sorted(ASSETS),
+        "queries": QUERIES,
+        "consistency_errors": errors,
+        "consistency_status": "conflict" if errors else "ok",
+    }
 
 
 @app.post("/api/alerts")
@@ -53,6 +63,9 @@ def inject(alert: Alert):
             raise HTTPException(429, "Alert limit reached; reset first")
         injected.append((f"I{len(injected) + 1}", alert.technique, alert.asset))
         graph, incidents = reason(injected)
+        injection_errors = consistency_errors(graph)
+        if injection_errors:
+            logger.warning("Injection introduced ontology conflicts: %s", injection_errors)
     return state()
 
 
