@@ -100,6 +100,8 @@ pytest -v
 python -m src.cli_demo
 python -m src.evaluation
 uvicorn app.api:app --host 127.0.0.1 --port 8000
+# Alternatively, run the Streamlit dashboard:
+streamlit run streamlit_app.py
 ```
 
 The evaluation command prints each test scenario's input, expected result,
@@ -108,6 +110,24 @@ the web application.
 
 The evaluation summary reports results on this small, predefined synthetic
 test suite; it is not a measured real-world detection-accuracy score.
+
+## Online demo from GitHub
+
+The repository includes both the FastAPI app (`app/api.py`) and a Streamlit
+entrypoint (`streamlit_app.py`). For a hosted dashboard without installing
+anything on your laptop, deploy the Streamlit app through Streamlit Community
+Cloud:
+
+1. Sign in to Streamlit Community Cloud with GitHub.
+2. Create an app and select this repository, the `main` branch, and
+   `streamlit_app.py` as the entrypoint.
+3. Deploy and open the `streamlit.app` URL provided by the service.
+
+All dependencies, including Streamlit, are listed in `requirements.txt`. The
+FastAPI app can still be run locally using the commands above. The hosted app
+is an unauthenticated classroom demo with synthetic data only. Do not add real
+incident data, credentials, or personal information. Injected alerts are held
+in session memory and are not persistent.
 
 ## Limitations
 
