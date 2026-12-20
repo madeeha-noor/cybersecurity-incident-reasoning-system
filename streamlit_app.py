@@ -25,7 +25,11 @@ st.markdown(
     .stApp {
       background:
         radial-gradient(ellipse at 51% 0%, rgba(0,132,180,.14), transparent 34%),
+        radial-gradient(ellipse at 82% 65%,rgba(0,255,194,.055),transparent 38%),
         linear-gradient(180deg,#040b14 0%,#06111c 55%,#040a12 100%);
+      background-size:180% 180%,160% 160%,auto;
+      background-position:0% 15%,100% 85%,0 0;
+      animation:aurora-drift 28s ease-in-out infinite alternate
     }
     .block-container {max-width: 1680px; padding: 1.15rem 2rem 2.8rem}
     [data-testid="stSidebar"] {
@@ -66,7 +70,8 @@ st.markdown(
       box-shadow:0 0 32px rgba(0,192,255,.07),inset 0 0 24px rgba(30,145,185,.04)
     }
     .hero:after {content:"";position:absolute;inset:0;pointer-events:none;
-      background:linear-gradient(90deg,transparent 0%,rgba(64,230,255,.025) 50%,transparent 100%)}
+      background:linear-gradient(90deg,transparent 0%,rgba(64,230,255,.09) 50%,transparent 100%);
+      background-size:200% 100%;animation:hero-scan 9s ease-in-out infinite}
     .hero-kicker {color:var(--aqua);font-size:.65rem;font-weight:800;
       letter-spacing:.2em;text-transform:uppercase;margin-bottom:.55rem}
     .hero h1 {font-size:clamp(1.55rem,2.7vw,2.25rem);letter-spacing:.045em;
@@ -75,7 +80,8 @@ st.markdown(
     .hero-mark {width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;
       border:1px solid rgba(77,226,255,.35);border-radius:50%;
       color:var(--cyan);font-size:2rem;
-      box-shadow:0 0 22px rgba(58,220,255,.13),inset 0 0 20px rgba(58,220,255,.1)}
+      box-shadow:0 0 22px rgba(58,220,255,.13),inset 0 0 20px rgba(58,220,255,.1);
+      animation:mark-breathe 4s ease-in-out infinite}
     .disclaimer {color:#71889b;font-size:.72rem;margin:.15rem 0 .9rem}
     .panel-title {font-size:.89rem;font-weight:750;letter-spacing:.13em;
       color:#d9f6ff;text-transform:uppercase;margin:.2rem 0 .65rem}
@@ -90,11 +96,21 @@ st.markdown(
     .radar-svg {display:block;width:100%;height:auto}
     .radar-ring {fill:none;stroke:rgba(70,220,255,.2);stroke-width:1}
     .radar-spoke {stroke:rgba(70,220,255,.13);stroke-width:1}
-    .radar-link {stroke:rgba(68,232,247,.48);stroke-width:1.4;stroke-dasharray:5 6}
+    .radar-link {stroke:rgba(68,232,247,.48);stroke-width:1.4;stroke-dasharray:5 6;
+      animation:signal-flow 3.2s linear infinite}
+    .radar-orbit {transform-box:view-box;transform-origin:50% 49.4%;
+      animation:orbit-pulse 5s ease-in-out infinite}
+    .radar-orbit-2 {animation-delay:1.2s}
+    .radar-orbit-3 {animation-delay:2.4s}
+    .radar-sweep {transform-box:view-box;transform-origin:50% 49.4%;
+      animation:radar-rotate 18s linear infinite}
     .radar-core {fill:#062337;stroke:#4feaff;stroke-width:2;
-      filter:drop-shadow(0 0 8px rgba(49,222,255,.8))}
+      filter:drop-shadow(0 0 8px rgba(49,222,255,.8));
+      transform-box:view-box;transform-origin:50% 49.4%;
+      animation:core-breathe 2.8s ease-in-out infinite}
     .radar-node {fill:#0a2b3d;stroke:#56ecff;stroke-width:1.5;
-      filter:drop-shadow(0 0 5px rgba(49,222,255,.55))}
+      filter:drop-shadow(0 0 5px rgba(49,222,255,.55));
+      animation:node-ping 3s ease-in-out infinite}
     .radar-node-critical {stroke:#ff647e;filter:drop-shadow(0 0 6px rgba(255,73,112,.7))}
     .radar-text {fill:#d7f6ff;font:700 11px sans-serif;letter-spacing:.6px}
     .radar-small {fill:#83a8ba;font:9px sans-serif}
@@ -134,7 +150,24 @@ st.markdown(
       color:#f3feff;box-shadow:0 0 14px rgba(24,192,211,.13)}
     div[data-testid="stTabs"] button {font-size:.77rem;letter-spacing:.035em}
     @keyframes pulse {0%,100%{opacity:.55}50%{opacity:1}}
+    @keyframes aurora-drift {
+      0% {background-position:0% 15%,100% 85%,0 0}
+      50% {background-position:75% 65%,15% 30%,0 0}
+      100% {background-position:30% 95%,85% 5%,0 0}
+    }
+    @keyframes hero-scan {0%,15%{background-position:150% 0}75%,100%{background-position:-50% 0}}
+    @keyframes mark-breathe {0%,100%{box-shadow:0 0 18px rgba(58,220,255,.12),inset 0 0 16px rgba(58,220,255,.08)}
+      50%{box-shadow:0 0 32px rgba(58,220,255,.28),inset 0 0 22px rgba(58,220,255,.16)}}
+    @keyframes signal-flow {to{stroke-dashoffset:-22}}
+    @keyframes radar-rotate {to{transform:rotate(360deg)}}
+    @keyframes orbit-pulse {0%,100%{opacity:.52;transform:scale(.985)}50%{opacity:1;transform:scale(1.015)}}
+    @keyframes core-breathe {0%,100%{filter:drop-shadow(0 0 7px rgba(49,222,255,.55))}
+      50%{filter:drop-shadow(0 0 16px rgba(49,222,255,.95))}}
+    @keyframes node-ping {0%,100%{opacity:.86}50%{opacity:1}}
     .live-dot {color:#46efc2;animation:pulse 1.7s infinite}
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important}
+    }
     @media(max-width:850px) {
       .block-container {padding:1rem .85rem 2rem}
       .hero {padding:1.15rem;min-height:unset}
@@ -240,11 +273,13 @@ with reasoning_tab:
         positions = [(112, 78), (590, 78), (112, 245), (590, 245)]
         svg_parts = [
             '<div class="radar-wrap"><svg class="radar-svg" viewBox="0 0 700 320" role="img" aria-label="Campaign correlation graph">',
-            '<circle class="radar-ring" cx="350" cy="158" r="52"/>',
-            '<circle class="radar-ring" cx="350" cy="158" r="94"/>',
-            '<circle class="radar-ring" cx="350" cy="158" r="137"/>',
+            '<circle class="radar-ring radar-orbit" cx="350" cy="158" r="52"/>',
+            '<circle class="radar-ring radar-orbit radar-orbit-2" cx="350" cy="158" r="94"/>',
+            '<circle class="radar-ring radar-orbit radar-orbit-3" cx="350" cy="158" r="137"/>',
             '<line class="radar-spoke" x1="350" y1="15" x2="350" y2="301"/>',
             '<line class="radar-spoke" x1="15" y1="158" x2="685" y2="158"/>',
+            '<defs><linearGradient id="radar-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#52eaff" stop-opacity=".02"/><stop offset="100%" stop-color="#52eaff" stop-opacity=".2"/></linearGradient></defs>',
+            '<g class="radar-sweep"><path d="M350 158 L350 21 A137 137 0 0 1 397 29 Z" fill="url(#radar-beam)"/><line x1="350" y1="158" x2="350" y2="21" stroke="#52eaff" stroke-opacity=".62" stroke-width="1"/></g>',
         ]
         displayed_incidents = incidents[:4]
         for index, incident in enumerate(displayed_incidents):
