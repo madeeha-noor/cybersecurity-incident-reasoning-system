@@ -29,7 +29,9 @@ def test_ontology_classes_and_consistency(result):
 def test_disjointness_violation_detected():
     g = build_graph()
     g.add((EX.WebServer, RDF.type, EX.ThreatActor))
-    assert consistency_errors(apply_closure(g))
+    errors = consistency_errors(apply_closure(g))
+    assert errors
+    assert any("WebServer" in err and "Disjoint class conflict" in err for err in errors)
 
 
 def test_critical_asset_inferred_as_asset(result):
