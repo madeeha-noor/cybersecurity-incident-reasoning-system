@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from rdflib import OWL, RDF
 
 from app import api
-from src.build_kg import EX, build_graph
+from src.build_kg import EX, add_alert, build_graph
 from src.reasoner import apply_closure, consistency_errors, reason
 from src.sparql_queries import QUERIES, run
 
@@ -64,6 +64,17 @@ def test_single_stage_is_not_an_incident():
     assert infer_incident(g, EX.NightHarbor) is None
 
 
+def test_two_alerts_from_the_same_tactic_are_not_an_incident():
+    g = build_graph()
+    g.remove((EX.A2, None, None))
+    g.remove((None, EX.triggersAlert, EX.A2))
+    add_alert(g, "I1", "T1078", "HRWorkstation")
+    apply_closure(g)
+
+    from src.reasoner import infer_incident
+    assert infer_incident(g, EX.NightHarbor) is None
+
+
 def test_injected_alert_extends_incident():
     incidents = by_campaign(reason([("I1", "T1486", "CustomerDB")])[1])
     assert "CustomerDB" in incidents["IronLedger"]["compromised"]
@@ -90,9 +101,13 @@ def test_unsafe_queries_rejected(query):
         api.sparql(api.Query(query=query))
 
 
-def test_api_rejects_unknown_asset():
+@pytest.mark.parametrize("technique,asset", [
+    ("T1190", "Nope"),
+    ("Nope", "WebServer"),
+])
+def test_api_rejects_unknown_alert_values(technique, asset):
     with pytest.raises(HTTPException):
-        api.inject(api.Alert(technique="T1190", asset="Nope"))
+        api.inject(api.Alert(technique=technique, asset=asset))
 
 
 def test_domain_range_entailments():
