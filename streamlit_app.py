@@ -35,7 +35,7 @@ st.markdown(
         linear-gradient(180deg,#040b14 0%,#06111c 55%,#040a12 100%);
       background-size:180% 180%,160% 160%,auto;
       background-position:0% 15%,100% 85%,0 0;
-      animation:aurora-drift 28s ease-in-out infinite alternate
+      animation:aurora-drift 16s ease-in-out infinite alternate
     }
     .block-container {max-width: 1680px; padding: 1.15rem 2rem 2.8rem}
     [data-testid="stSidebar"] {
@@ -77,7 +77,7 @@ st.markdown(
     }
     .hero:after {content:"";position:absolute;inset:0;pointer-events:none;
       background:linear-gradient(90deg,transparent 0%,rgba(64,230,255,.09) 50%,transparent 100%);
-      background-size:200% 100%;animation:hero-scan 9s ease-in-out infinite}
+      background-size:200% 100%;animation:hero-scan 5.5s ease-in-out infinite}
     .hero-kicker {color:var(--aqua);font-size:.65rem;font-weight:800;
       letter-spacing:.2em;text-transform:uppercase;margin-bottom:.55rem}
     .hero h1 {font-size:clamp(1.55rem,2.7vw,2.25rem);letter-spacing:.045em;
@@ -104,18 +104,18 @@ st.markdown(
       position:relative;border:1px solid rgba(67,205,232,.16);border-radius:9px;overflow:hidden}
     .radar-wrap:after {content:"";position:absolute;inset:0 auto 0 -42%;width:32%;
       pointer-events:none;background:linear-gradient(90deg,transparent,rgba(70,225,255,.045),transparent);
-      transform:skewX(-18deg);animation:radar-glint 11s ease-in-out infinite}
+      transform:skewX(-18deg);animation:radar-glint 6.5s ease-in-out infinite}
     .radar-svg {display:block;width:100%;height:auto}
     .radar-ring {fill:none;stroke:rgba(70,220,255,.2);stroke-width:1}
     .radar-spoke {stroke:rgba(70,220,255,.13);stroke-width:1}
     .radar-link {stroke:rgba(68,232,247,.48);stroke-width:1.4;stroke-dasharray:5 6;
-      animation:signal-flow 3.2s linear infinite}
+      animation:signal-flow 1.8s linear infinite}
     .radar-orbit {transform-box:view-box;transform-origin:50% 49.4%;
       animation:orbit-pulse 5s ease-in-out infinite}
     .radar-orbit-2 {animation-delay:1.2s}
     .radar-orbit-3 {animation-delay:2.4s}
     .radar-sweep {transform-box:view-box;transform-origin:50% 49.4%;
-      animation:radar-rotate 18s linear infinite}
+      animation:radar-rotate 9s linear infinite}
     .radar-core {fill:#062337;stroke:#4feaff;stroke-width:2;
       filter:drop-shadow(0 0 8px rgba(49,222,255,.8));
       transform-box:view-box;transform-origin:50% 49.4%;
@@ -184,6 +184,15 @@ st.markdown(
     @keyframes core-breathe {0%,100%{filter:drop-shadow(0 0 7px rgba(49,222,255,.55))}
       50%{filter:drop-shadow(0 0 16px rgba(49,222,255,.95))}}
     @keyframes node-ping {0%,100%{opacity:.86}50%{opacity:1}}
+    
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero, [data-testid="stMetric"], .panel {
+      animation: fadeSlideIn .45s ease-out both;
+    }
+
     .live-dot {color:#46efc2;animation:pulse 1.7s infinite}
     @media(prefers-reduced-motion:reduce) {
       *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important}
@@ -396,15 +405,15 @@ with reasoning_tab:
             '<div class="panel-subtitle">Campaign-to-evidence overview · derived from the current knowledge graph</div>',
             unsafe_allow_html=True,
         )
-        positions = [(112, 78), (590, 78), (112, 245), (590, 245)]
+        positions = [(112, 72), (590, 72), (112, 226), (590, 226)]
         svg_parts = [
-            '<div class="radar-wrap"><svg class="radar-svg" viewBox="0 0 700 320" role="img" aria-label="Campaign correlation graph">',
+            '<div class="radar-wrap"><svg class="radar-svg" viewBox="0 0 700 345" role="img" aria-label="Campaign correlation graph">',
             '<circle class="radar-ring radar-orbit" cx="350" cy="158" r="52"/>',
             '<circle class="radar-ring radar-orbit radar-orbit-2" cx="350" cy="158" r="94"/>',
             '<circle class="radar-ring radar-orbit radar-orbit-3" cx="350" cy="158" r="137"/>',
             '<line class="radar-spoke" x1="350" y1="15" x2="350" y2="301"/>',
             '<line class="radar-spoke" x1="15" y1="158" x2="685" y2="158"/>',
-            '<defs><linearGradient id="radar-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#52eaff" stop-opacity=".02"/><stop offset="100%" stop-color="#52eaff" stop-opacity=".2"/></linearGradient></defs>',
+            '<defs><linearGradient id="radar-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#52eaff" stop-opacity=".02"/><stop offset="100%" stop-color="#52eaff" stop-opacity=".24"/></linearGradient></defs>',
             '<g class="radar-sweep"><path d="M350 158 L350 21 A137 137 0 0 1 397 29 Z" fill="url(#radar-beam)"/><line x1="350" y1="158" x2="350" y2="21" stroke="#52eaff" stroke-opacity=".62" stroke-width="1"/></g>',
         ]
         displayed_incidents = incidents[:4]
